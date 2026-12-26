@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<style>
+:root { --bg:#ffffff; --panel:#ffffff; --soft:#f5f7fb; --line:#e5e9f2; --text:#0f172a; --muted:#5b6478; --amber:#2563eb; --pink:#dc2626; --grad:#2563eb; --rail:210px; }
+* { 
+  margin:0;
+   padding:0;
+    box-sizing:border-box;
+   }
+html { scroll-behavior:smooth; }
+body { font-family:"Poppins","Inter","Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding-left:var(--rail); }
+a { color:inherit; text-decoration:none; }
+h1,h2,h3,.logo,.big b { letter-spacing:-.02em; }
+
+/* Side navigation */
+nav { position:fixed; inset:0 auto 0 0; width:var(--rail); z-index:3; display:flex; flex-direction:column; gap:36px; padding:32px 24px; background:var(--panel); border-right:1px solid var(--line); }
+.logo { font-size:23px; }
+.logo span, h1 span, footer h3 span { color:var(--amber); font-style:normal; }
+.links { display:flex; flex-direction:column; gap:6px; }
+.links a { padding:7px 12px; border-left:2px solid var(--line); color:var(--muted); font-size:14px; transition:.3s; }
+.links a:hover { border-color:var(--amber); color:var(--text); padding-left:18px; }
+#menuBtn { margin-top:auto; padding:10px; font-size:20px; background:none; color:var(--text); border:1px solid var(--line); border-radius:40px; cursor:pointer; }
+
+#menu { display:none; position:fixed; left:calc(var(--rail) + 12px); bottom:24px; z-index:3; width:220px; max-height:80vh; overflow:auto; padding:18px; background:var(--panel); border:1px solid var(--line); border-radius:18px; box-shadow:0 12px 40px #0008; }
+#menu.open { display:block; }
+#menu a { display:block; padding:6px 0; }
+.mobile-links { display:none; }
+
+section { padding:90px 7%; scroll-margin-top:0; }
+h1 { font-size:clamp(40px,6vw,76px); font-weight:700; line-height:1.08; margin:18px 0; }
+h2 { font-size:clamp(28px,4vw,44px); font-weight:700; line-height:1.2; margin-bottom:32px; }
+p { margin-bottom:12px; }
+.label { font-size:12px; font-weight:bold; letter-spacing:4px; color:var(--amber); }
+
+.btn { display:inline-block; margin:8px 8px 8px 0; padding:12px 26px; border:0; border-radius:40px; background:var(--grad); color:#ffffff; font:bold 14px inherit; cursor:pointer; transition:transform .2s; }
+.btn:hover { transform:translateY(-3px); }
+.btn.light { background:transparent; color:var(--text); border:1px solid var(--amber); }
+.badge { display:inline-block; padding:4px 16px; border:1px dashed var(--amber); border-radius:30px; font-size:13px; color:var(--amber); }
+
+/* Hero: photo on the left, arch shape */
+.hero { min-height:100vh; display:grid; grid-template-columns:.85fr 1.15fr; gap:60px; align-items:center; background:var(--soft); }
+.photo { order:-1; justify-self:center; width:100%; max-width:360px; aspect-ratio:4/5; border-radius:24px; overflow:hidden; background:var(--grad); box-shadow:0 24px 50px #0f172a26; }
+.photo img { width:100%; height:100%; object-fit:cover; }
+#clock { margin-top:20px; font-family:Consolas,monospace; font-size:13px; color:var(--muted); }
+
+/* About */
+.two { display:grid; grid-template-columns:1fr 1.4fr; gap:50px; align-items:center; }
+.big { font-size:18px; text-align:center; padding:30px; border:1px solid var(--line); border-radius:50%; aspect-ratio:1; width:100%; max-width:260px; display:flex; flex-direction:column; justify-content:center; justify-self:center; }
+.big br { display:none; }
+.big b { font-size:90px; font-weight:700; line-height:1.1; color:var(--amber); }
+
+/* Stats */
+.stats { display:grid; grid-template-columns:repeat(3,1fr); margin:0 7%; padding:28px; background:var(--grad); color:#ffffff; border-radius:24px; text-align:center; font-weight:bold; }
+.stats div + div { border-left:2px dashed #ffffff55; }
+.stats h3 { font-size:44px; }
+
+/* Skills: circular rings */
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+.skill { display:flex; flex-direction:column; align-items:center; gap:16px; padding:28px 12px; background:var(--panel); border-radius:100px 100px 20px 20px; text-align:center; }
+.ring { width:104px; height:104px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--amber) calc(var(--p)*1%),var(--line) 0); }
+.ring span { width:84px; height:84px; border-radius:50%; display:grid; place-items:center; background:var(--panel); font-size:20px; font-weight:bold; }
+
+/* Tabs */
+.tab-list { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+.tab { padding:10px 24px; border:1px solid var(--line); border-radius:30px; background:none; color:var(--muted); cursor:pointer; }
+.tab.active { background:var(--text); color:var(--bg); font-weight:bold; }
+.content, .slide, .answer { display:none; }
+.content { padding:30px; border-left:4px solid var(--amber); background:var(--panel); border-radius:0 18px 18px 0; }
+.content.show, .slide.show, .faq.open .answer { display:block; }
+.content h3 { font-size:26px; font-weight:700; }
+
+/* Projects: three columns */
+#projects { display:grid; grid-template-columns:repeat(3,1fr); gap:0 22px; }
+#projects .card { margin-bottom:20px; }
+#projects > .label, #projects > h2 { grid-column:1/-1; }
+.card { background:var(--panel); padding:26px; border-radius:22px; border:1px solid var(--line); }
+.project { display:flex; flex-direction:column; gap:20px; transition:.3s; }
+.project:hover { transform:translateY(-8px); border-color:var(--amber); }
+.thumb { display:grid; place-items:center; width:88px; height:88px; font-size:42px; background:var(--bg); border-radius:50%; }
+.project h3 { font-size:23px; font-weight:700; margin:6px 0; }
+.project p { color:var(--muted); }
+.project .label { color:var(--amber); }
+.plinks { display:flex; flex-wrap:wrap; gap:14px; }
+.plinks a { color:var(--amber); font-size:14px; border-bottom:1px solid; }
+
+/* Feedback */
+.center { text-align:center; }
+.note { font-size:12px; color:var(--muted); }
+.slide { max-width:620px; margin:0 auto 18px; padding:44px; border-radius:40px 4px; }
+.stars { color:var(--amber); font-size:20px; letter-spacing:4px; }
+.slide p { font-size:21px; margin:14px 0; }
+.avatar { width:54px; height:54px; margin:16px auto 8px; border-radius:50%; background:var(--grad); color:#ffffff; font-weight:bold; font-size:22px; line-height:54px; }
+.slide small { color:var(--muted); }
+
+/* FAQ: heading on the left */
+#faq { display:grid; grid-template-columns:1fr 1.5fr; column-gap:40px; align-content:start; }
+#faq > .label, #faq > h2 { grid-column:1; }
+#faq > .faq { grid-column:2; }
+#faq > .faq:nth-of-type(1) { grid-row:1; }
+#faq > .faq:nth-of-type(2) { grid-row:2; }
+#faq > .faq:nth-of-type(3) { grid-row:3; }
+.faq { border-bottom:1px solid var(--line); }
+.question { display:flex; justify-content:space-between; gap:12px; width:100%; padding:20px 0; border:0; background:none; color:var(--text); cursor:pointer; font-size:16px; text-align:left; }
+.question b { color:var(--amber); font-size:22px; }
+.answer { padding-bottom:10px; color:var(--muted); }
+
+/* Contact */
+.dark { background:var(--panel); align-items:start; }
+form.card { background:var(--bg); }
+label { display:block; font-size:13px; color:var(--muted); }
+input, textarea { width:100%; padding:10px 2px; background:none; color:var(--text); border:0; border-bottom:2px solid var(--line); font:inherit; outline:none; }
+input:focus, textarea:focus { border-color:var(--amber); }
+small { display:block; min-height:20px; color:var(--pink); }
+
+footer { padding:50px 7% 20px; border-top:1px solid var(--line); color:var(--muted); }
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:30px; }
+footer h3 { font-size:28px; color:var(--text); }
+footer h4 { color:var(--text); margin-bottom:8px; }
+footer a { display:block; padding:3px 0; }
+footer a:hover { color:var(--amber); }
+.copy { margin-top:30px; padding-top:16px; border-top:1px solid var(--line); text-align:center; font-size:13px; }
+.top { position:fixed; right:20px; bottom:20px; z-index:2; width:44px; height:44px; display:grid; place-items:center; background:var(--grad); color:#ffffff; border-radius:50%; }
+
+#modal { display:none; position:fixed; inset:0; z-index:4; justify-content:center; align-items:center; background:#000b; }
+#modal.open { display:flex; }
+#modal .card { max-width:420px; margin:20px; }
+
+@media (max-width:1100px) {
+  .grid { grid-template-columns:1fr 1fr; }
+  #projects { grid-template-columns:1fr; }
+}
+@media (max-width:850px) {
+  body { padding:0; }
+  nav { position:sticky; top:0; width:auto; inset:auto; flex-direction:row; align-items:center; justify-content:space-between; padding:12px 7%; border-right:0; border-bottom:1px solid var(--line); }
+  .links { display:none; }
+  #menuBtn { margin:0; padding:4px 14px; }
+  #menu { top:66px; bottom:auto; left:auto; right:16px; }
+  .mobile-links { display:block; margin-bottom:12px; }
+  section { padding:60px 7%; scroll-margin-top:60px; }
+  .hero, .two, .footer-grid { grid-template-columns:1fr; }
+  .photo { order:0; max-width:280px; }
+  #faq { display:block; }
+}
+@media (max-width:480px) {
+  .stats { grid-template-columns:1fr; gap:16px; }
+  .stats div + div { border-left:0; border-top:2px dashed #ffffff55; padding-top:12px; }
+}
+
+/* Clean theme: white + ek blue accent */
+.logo { font-weight:700; }
+.btn { border-radius:10px; }
+.btn.light { background:#fff; border:1px solid var(--line); }
+.badge { border:0; background:#e8efff; }
+.big { border-radius:24px; background:var(--soft); }
+.stats { background:#0f172a; color:#fff; }
+.stats h3 { color:#60a5fa; }
+.skill, .card { border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 24px #0f172a0d; }
+#skills, #projects, #faq { background:var(--soft); }
+#experience, #testimonials { background:#fff; }
+.content { background:var(--soft); }
+.tab.active { background:#0f172a; color:#fff; border-color:#0f172a; }
+.slide { border-radius:18px; }
+.faq { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:12px; padding:0 20px; }
+.dark { background:#0f172a; color:#fff; }
+.dark .label { color:#60a5fa; }
+.dark form.card { background:#fff; color:var(--text); }
+footer { background:#0b1120; color:#94a3b8; border:0; }
+footer h3, footer h4 { color:#fff; }
+#faq > .faq { align-self:start; }
+.stats { margin-bottom:70px; }
+
+/* Footer color */
+footer { background:#e8f1ff; color:#475569; border-top:4px solid #2563eb; }
+footer h3, footer h4 { color:#0f172a; }
+footer h3 span, footer a:hover { color:#2563eb; }
+.copy { border-top-color:#c7d7f5; }
+</style>
+<body>
+  <nav>
+    <a class="logo" href="#home">Pushpendra<span>.</span></a>
+    <div class="links">
+      <a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a>
+      <a href="#experience">Experience</a><a href="#projects">Projects</a>
+      <a href="#testimonials">Testimonials</a><a href="#contact">Contact</a>
+    </div>
+    <button id="menuBtn" aria-label="Menu">☰</button>
+  </nav>
+
+  <aside id="menu">
+    <div class="mobile-links">
+      <a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a>
+      <a href="#experience">Experience</a><a href="#projects">Projects</a>
+      <a href="#testimonials">Testimonials</a><a href="#contact">Contact</a>
+    </div>
+    <p class="label">CONNECT</p>
+    <a href="https://github.com/SyntaxPilot04" target="_blank">GitHub</a>
+    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+    <a href="https://youtube.com" target="_blank">YouTube</a>
+    <a class="btn" href="Pushpendra_Jatav_MERN_Developer_CV.pdf" download>Download CV</a>
+  </aside>
+
+  <section id="home" class="hero">
+    <div>
+      <p class="badge">● Available for new projects</p>
+      <h1>Creating web <span>experiences</span> that work.</h1>
+      <p>I'm Pushpendra, a frontend learner who builds clean and responsive websites.</p>
+      <a class="btn" href="#projects">Explore My Work →</a>
+      <a class="btn light" href="Pushpendra_Jatav_MERN_Developer_CV.pdf" download>Download CV</a>
+      <p id="clock"></p>
+    </div>
+    <div class="photo">
+      <img src="profile.jfif" alt="My photo" onerror="this.remove()">
+    </div>
+  </section>
+
+  <section id="about" class="two">
+    <div class="big"><b>01</b><br>Year of learning web development</div>
+    <div>
+      <h2>Learner by choice, problem solver by habit.</h2>
+      <p>I enjoy turning ideas into simple and useful websites.</p>
+      <button class="btn" id="openModal">Read More</button>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div><h3><span class="counter" data-target="5">0</span>+</h3>Projects Completed</div>
+    <div><h3><span class="counter" data-target="8">0</span>+</h3>Tools Learned</div>
+    <div><h3><span class="counter" data-target="100">0</span>+</h3>Hours of Practice</div>
+  </div>
+
+  <section id="skills">
+    <p class="label">EXPERTISE</p>
+    <h2>Tools I use to build ideas.</h2>
+    <div class="grid">
+      <div class="skill"><div class="ring" style="--p:85"><span>85%</span></div>HTML &amp; CSS</div>
+      <div class="skill"><div class="ring" style="--p:65"><span>65%</span></div>JavaScript</div>
+      <div class="skill"><div class="ring" style="--p:70"><span>70%</span></div>Tailwind CSS</div>
+      <div class="skill"><div class="ring" style="--p:75"><span>75%</span></div>Git &amp; GitHub</div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <p class="label">JOURNEY</p>
+    <h2>Experience &amp; education.</h2>
+    <div class="tabs">
+      <div class="tab-list">
+        <button class="tab active" data-id="education">Education</button>
+        <button class="tab" data-id="work">Experience</button>
+        <button class="tab" data-id="services">Services</button>
+      </div>
+      <div class="content show" id="education"><h3>MERN Stack Course</h3><p>Offline course, currently learning.</p></div>
+      <div class="content" id="work"><h3>Practice Projects</h3><p>Built websites with HTML, CSS and JavaScript.</p></div>
+      <div class="content" id="services"><h3>What I can do</h3><p>Landing pages and responsive layouts.</p></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <p class="label">SELECTED WORK</p>
+    <h2>Projects I enjoyed building.</h2>
+    <div class="card project">
+      <div class="thumb">☕</div>
+      <div><p class="label">LANDING PAGE</p><h3>Cafe Website</h3><p>A responsive website made with HTML and Tailwind.</p><p class="plinks"><a href="https://amer-roast-cafe-oaofas456-syntaxpilot04.vercel.app" target="_blank">Live Demo ↗</a><a href="https://github.com/SyntaxPilot04/Amer-Roast-Cafe" target="_blank">GitHub ↗</a></p></div>
+    </div>
+    <div class="card project">
+      <div class="thumb">📈</div>
+      <div><p class="label">JAVASCRIPT APP</p><h3>Market Tracker</h3><p>Crypto prices using the CoinGecko API.</p></div>
+    </div>
+    <div class="card project">
+      <div class="thumb">🛍️</div>
+      <div><p class="label">E-COMMERCE</p><h3>ShopNest Homepage</h3><p>A clothing store homepage built from a Figma design.</p></div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="center">
+  <p class="label">FEEDBACK</p>
+  <h2>Kind words from others.</h2>
+  <p class="note">Sample feedback (placeholder)</p>
+
+  <div class="card slide show">
+    <div class="stars">★★★★★</div>
+    <p>"Clean design and everything works smoothly on mobile too."</p>
+    <div class="avatar">R</div>
+    <b>Rahul</b><small>Classmate</small>
+  </div>
+  <div class="card slide">
+    <div class="stars">★★★★★</div>
+    <p>"Explains the code clearly and is always ready to learn."</p>
+    <div class="avatar">P</div>
+    <b>Priya</b><small>Teammate</small>
+  </div>
+  <div class="card slide">
+    <div class="stars">★★★★☆</div>
+    <p>"Simple, neat layout with a nice choice of colors."</p>
+    <div class="avatar">A</div>
+    <b>Aman</b><small>Friend</small>
+  </div>
+
+  <button class="btn light" id="prev">←</button>
+  <button class="btn" id="next">→</button>
+</section>
+
+  <section id="faq">
+    <p class="label">FAQ</p>
+    <h2>Questions, answered.</h2>
+    <div class="faq"><button class="question">How long does a website take? <b>+</b></button><p class="answer">A simple page takes a few days.</p></div>
+    <div class="faq"><button class="question">Do you build responsive websites? <b>+</b></button><p class="answer">Yes, for mobile and desktop.</p></div>
+    <div class="faq"><button class="question">Do you work with JavaScript? <b>+</b></button><p class="answer">Yes, I use vanilla JavaScript.</p></div>
+  </section>
+
+  <section id="contact" class="dark two">
+    <div>
+      <p class="label">LET'S TALK</p>
+      <h2>Have an idea? Let's build it.</h2>
+      <p>Email: Pushpendrajatav05@gmail.com</p>
+      <p>Location: Jaipur,Rajasthan, India</p>
+    </div>
+    <form id="form" class="card" novalidate>
+  <label>Name</label><input id="name"><small></small>
+  <label>Email</label><input id="email" type="email"><small></small>
+  <label>Message</label><textarea id="message" rows="4"></textarea><small></small>
+  <button type="submit" class="btn">Submit</button>
+  <p id="result"></p>
+</form>
+  </section>
+
+ <footer>
+  <div class="footer-grid">
+    <div>
+      <h3>Pushpendra<span>.</span></h3>
+      <p>Building clean and responsive websites.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <a href="https://github.com/SyntaxPilot04" target="_blank">GitHub</a>
+      <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+      <a href="mailto:pushpendrajatav05@gmail.com">Email</a>
+    </div>
+  </div>
+  <p class="copy">© 2026 Pushpendra.</p>
+</footer>
+  <a class="top" href="#home">↑</a>
+
+  <div id="modal">
+    <div class="card">
+      <h3>More about me</h3>
+      <p>Aspiring MERN Stack Developer from Jaipur. B.Tech in Civil Engineering (RTU, 2020), now learning React.js and building responsive, user-friendly web interfaces.</p>
+      <button class="btn" id="closeModal">Close</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
